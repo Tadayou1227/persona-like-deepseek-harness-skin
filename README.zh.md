@@ -37,6 +37,10 @@ P5 用剪纸拼出一切：斜排的导航纸条、画在各栏后面的巨大�
 
 上面的演示都是用带标注的夹具（`preview/persona.html`）和示例会话录制的，不是真实账号。
 
+## 2.1.1 新内容
+
+支持 DSH 0.3.0-rc.2。之前的版本没有列入 rc.2，Harness 会判定皮肤不兼容而不加载。皮肤本身没有改动。
+
 ## 2.1.0 新内容
 
 DSH 0.3.0-rc.1 和 0.3.0 可用。启用 Forge 后可进入代码评审。P5 减少输入时的页面刷新，P3 与 P4 降低背景绘制频率。
@@ -228,7 +232,7 @@ v9 是静态原型。下面这些没有做成假页面，也没有用 iframe 去
 dsh --version
 ```
 
-输出必须落在 `>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0`。
+输出必须落在 `>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0`。
 
 建议为皮肤使用单独的 Web 配置档。仅首次安装时初始化 `calling-card`。`--from-default-profile` 会替换同名配置档，升级时跳过这一步。
 
@@ -239,7 +243,7 @@ dsh --profile calling-card --from-default-profile web --dump-config
 退出目标配置档后，安装下载的包，再启动配置档：
 
 ```powershell
-dsh plugin --profile calling-card add .\dsh-calling-card-skin-2.1.0.tgz
+dsh plugin --profile calling-card add .\dsh-calling-card-skin-2.1.1.tgz
 dsh --profile calling-card --dump-config
 dsh --profile calling-card
 ```
@@ -261,7 +265,7 @@ dsh plugin --profile calling-card remove dsh-calling-card-skin
 校验压缩包：
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\dsh-calling-card-skin-2.1.0.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-calling-card-skin-2.1.1.tgz
 ```
 
 ## 本地构建与夹具
