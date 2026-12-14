@@ -1,5 +1,11 @@
 # Compatibility
 
+## 2.1.1 desktop check
+
+0.3.0-rc.2 is added to `engines.dsh` and the `@deepseek-ai/dsh` peer. The client bundles in the rc.2 desktop `app.asar` still carry 151 of the 162 hashed host classes the skin names; the other 11 (`XAL7Ya_*`, `qgYWUG_*`, `qpBK2a_card`, `St8tea_overlay`, `GAkraW_fade`) were already absent in 0.3.0-rc.1 and only matter on 0.2 builds. No `data-*` hook the skin reads was removed between rc.1 and rc.2.
+
+The packed 2.1.1 tarball was then added to a fresh web profile under a throwaway `DSH_HOME` and booted with the `dsh` bundled in the 0.3.0-rc.2 desktop app. P5, P3 and P4 each loaded their stylesheets and root attributes, and the console showed no skin errors. No model request was made.
+
 ## 2.1.0 desktop check
 
 All three styles were tested in an isolated Windows DSH 0.3.0-rc.1 profile with Forge and a local window adapter. The package also declares 0.3.0 compatibility. The final 0.3.0 build was not tested. The skin archive does not install a window adapter.

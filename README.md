@@ -37,6 +37,10 @@ P5 is built from cut paper: diagonal navigation slips, a giant architectural wor
 
 The demos above were recorded from the labeled fixture (`preview/persona.html`) with sample sessions, not from a real account.
 
+## What’s new in 2.1.1
+
+Adds DSH 0.3.0-rc.2 to the supported versions. Earlier builds left rc.2 out, so the Harness marked the skin incompatible and did not load it. The skin itself is unchanged.
+
 ## What’s new in 2.1.0
 
 Adds DSH 0.3.0-rc.1 and 0.3.0 compatibility and Code Review navigation when Forge is enabled. P5 skips full decoration updates while typing. P3 and P4 draw background effects less often.
@@ -214,7 +218,7 @@ P3 alone is recomposed around a white/royal-blue diagonal seam and an original s
 
 ## Install
 
-Use the `dsh` that belongs to the installed app. `dsh --version` must print a version inside `>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0`. The old checkout at `0.1.3-alpha.2` is outside that range.
+Use the `dsh` that belongs to the installed app. `dsh --version` must print a version inside `>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.2 || 0.3.0`. The old checkout at `0.1.3-alpha.2` is outside that range.
 
 Use a **separate Web profile** for this skin. In Windows PowerShell, from the folder containing the release tarball, initialize `calling-card` on first install only. `--from-default-profile` replaces the named profile, so skip this step when upgrading it.
 
@@ -226,7 +230,7 @@ dsh --profile calling-card --from-default-profile web --dump-config
 With the target profile stopped, install the package and start the profile:
 
 ```powershell
-dsh plugin --profile calling-card add .\dsh-calling-card-skin-2.1.0.tgz
+dsh plugin --profile calling-card add .\dsh-calling-card-skin-2.1.1.tgz
 dsh --profile calling-card --dump-config
 dsh --profile calling-card
 ```
@@ -246,7 +250,7 @@ dsh plugin --profile calling-card remove dsh-calling-card-skin
 Stop the DSH process first. The command drops this dependency and its line in `dsh.profile.bundles`. It does not edit the industrial package, the audio package, or `$env:USERPROFILE\.dsh\cordis.patch.yml`. Start DSH again. The web client then has no calling-card style, root attribute, or architectural word. Settings → Plugins can deselect the bundle without deleting the files; that selection is saved immediately and the client drops it on the next process start, not on a page reload. Launch the previous profile to leave `calling-card` unused. Do not grant `allow-version` unless you accept an untested host.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\dsh-calling-card-skin-2.1.0.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-calling-card-skin-2.1.1.tgz
 ```
 
 ## Develop
