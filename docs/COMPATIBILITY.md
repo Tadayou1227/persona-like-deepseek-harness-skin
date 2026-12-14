@@ -1,5 +1,9 @@
 # Compatibility
 
+## 2.1.0 desktop check
+
+All three styles were tested in an isolated Windows DSH 0.3.0-rc.1 profile with Forge and a local window adapter. The package also declares 0.3.0 compatibility. The final 0.3.0 build was not tested. The skin archive does not install a window adapter.
+
 ## 1.0.0 standalone package
 
 The release tarball was installed offline in a fresh Web profile with the Windows desktop distribution's `dsh` at `0.2.2-rc.1`. Its only added dependency was `dsh-calling-card-skin`. The profile composed the stock base, Web app, and this skin; no other skin or audio plugin was present. Chromium loaded the real Harness landing page with the scoped stylesheet and calling-card overlay. The host still supplies the theme and slot APIs, so the package needs a compatible Harness Web client. No model request was made.

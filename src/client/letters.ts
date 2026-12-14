@@ -234,15 +234,19 @@ export function syncMessageCollage(documentRef: Document, mode: LetterMode, now 
   if (painting) return
   painting = true
   try {
-    documentRef.documentElement.setAttribute(MODE_ATTR, mode)
+    if (documentRef.documentElement.getAttribute(MODE_ATTR) !== mode) documentRef.documentElement.setAttribute(MODE_ATTR, mode)
     if (mode !== 'collage') {
       restoreMessages(documentRef)
       return
     }
     const flows = Array.from(documentRef.querySelectorAll(FLOWS))
     const cut = flows.slice(-MAX_FLOWS)
-    for (const flow of flows.slice(0, Math.max(0, flows.length - MAX_FLOWS))) {
-      for (const block of Array.from(flow.querySelectorAll(`[${MARK}], [${PENDING}]`))) unpaintBlock(block)
+    if (flows.length > MAX_FLOWS) {
+      const recent = new Set(cut)
+      documentRef.querySelectorAll(`[${MARK}], [${PENDING}]`).forEach(block => {
+        const flow = block.closest(FLOWS)
+        if (flow && !recent.has(flow)) unpaintBlock(block)
+      })
     }
     for (const flow of cut) syncFlow(flow, now)
   } finally {

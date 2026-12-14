@@ -117,7 +117,7 @@ export function mountTrain(host: HTMLElement, win: Window): Train {
   let eggStart = null, eggTimer = 0, raf = 0, last = 0, disposed = false
   const summonWhale = () => { if (eggStart == null) eggStart = win.performance.now() / 1000 - .35 * CYCLE }
   const scheduleEgg = () => { eggTimer = win.setTimeout(() => { summonWhale(); scheduleEgg() }, (240 + Math.random() * 360) * 1000) }
-  const frame = now => { if (disposed) return; if (!stageEl.classList.contains('paused') && now - last > 33) { draw(now); last = now } raf = win.requestAnimationFrame(frame) }
+  const frame = now => { if (disposed) return; if (!stageEl.classList.contains('paused') && now - last >= (eggStart == null ? 49 : 33)) { draw(now); last = now } raf = win.requestAnimationFrame(frame) }
 
   /* --- workspace -> scenery; the LED board only names the workspace --- */
   const ORDER = ['bay', 'island', 'school', 'arcade', 'dorm']

@@ -59,7 +59,7 @@ html[data-dsh-persona="p3r"] [data-p3r] :is([class*="_scrollFade"], [class*="GAk
 
 /* ------------------------------------------------------------------ overlay ui */
 html[data-dsh-persona="p3r"] .p3r-ui { position: absolute; inset: 0; pointer-events: none; color: #fff; font-family: var(--p3r-sans); }
-html[data-dsh-persona="p3r"] .p3r-ui :is(button, nav, header) { pointer-events: auto; }
+html[data-dsh-persona="p3r"] .p3r-ui :is(button, nav) { pointer-events: auto; }
 html[data-dsh-persona="p3r"] .p3r-ui button { font: inherit; }
 html[data-dsh-persona="p3r"] .p3r-vword { position: absolute; left: -2vh; top: -4vh; z-index: 3; font: 22vh/0.78 PersonaDisplay, Anton, Impact, sans-serif; color: var(--p3r-ink); writing-mode: vertical-rl; letter-spacing: -.6vh;
   transform-origin: 0 0; transition: scale .5s var(--p3r-ease), translate .5s var(--p3r-ease); user-select: none; }
@@ -87,20 +87,30 @@ html[data-dsh-persona="p3r"] .p3r-tbar .dsh-cc-win[data-win="close"]:hover { bac
 html[data-dsh-persona="p3r"] .p3r-tbar .dsh-cc-win:focus-visible { outline: 3px dashed var(--p3r-cyan); outline-offset: 3px; }
 /* without the desktop window-controls API the host keeps its own caption; ours only offers the sidebar toggle */
 html[data-dsh-persona="p3r"] .p3r-tbar:not([data-on]) :is(.dsh-cc-wins, .dsh-cc-menus) { display: none; }
+html[data-dsh-persona="p3r"][data-windows-titlebar]:not([data-cc-caption]) [data-windows-menu] {
+  --dsh-windows-menu-start: 112px;
+  --dsw-alias-label-secondary: #fff;
+  --dsw-alias-label-primary: #fff;
+  --dsw-alias-interactive-bg-hover: #424655;
+  background: #10121c;
+}
 html[data-dsh-persona="p3r"][data-cc-caption] :is([data-windows-menu], [data-industrial-caption-fallback]) { display: none !important; }
 html[data-dsh-persona="p3r"][data-cc-caption] { --dsh-frame-top-clearance: 0px !important; --dsh-frame-chrome-top: 0px !important; --dsh-frame-overlay-top: 0px !important; }
 html[data-dsh-persona="p3r"][data-cc-caption] div:has(> [data-shell-overlay]) { padding-top: 0 !important; }
 html[data-dsh-persona="p3r"][data-cc-caption] div:has(> [data-shell-overlay])::before { content: ""; position: absolute; inset: 0 0 auto; height: 58px; -webkit-app-region: drag; z-index: 0; }
 html[data-dsh-persona="p3r"][data-cc-caption] [data-p3r] :is(button, a[href], input, textarea, select, [role="button"], [role="treeitem"], [contenteditable="true"], [data-composer-card], [data-side="sidebar"]) { -webkit-app-region: no-drag; }
 
-/* ------------------------------------------------------------------ the four menu buttons on the seam + the cursor */
+/* ------------------------------------------------------------------ menu buttons on the seam + the cursor */
 html[data-dsh-persona="p3r"] .p3r-menu { position: absolute; left: calc(var(--p3r-seam, 400px) - 64px); top: 74px; z-index: 4; transform: rotate(-10deg); transform-origin: 0 0; }
 html[data-dsh-persona="p3r"] .p3r-menu button { all: unset; cursor: pointer; display: block; width: max-content; position: relative; font: italic 900 clamp(34px, 3.1vw, 60px)/0.8 var(--p3r-cond); letter-spacing: -.03em; text-transform: uppercase; white-space: nowrap;
   color: var(--p3r-pale); -webkit-text-stroke: 7px var(--p3r-navy); paint-order: stroke fill; text-shadow: 0 4px 0 rgba(10,40,170,.5); transition: font-size .18s cubic-bezier(.3,1.5,.5,1), margin .18s, color .1s; }
 html[data-dsh-persona="p3r"] .p3r-menu button[hidden] { display: none; }
 html[data-dsh-persona="p3r"] .p3r-menu button small { -webkit-text-stroke: 0; font: 700 13px var(--p3r-sans); letter-spacing: 1px; margin-left: 10px; vertical-align: middle; font-style: normal; text-transform: none; color: var(--p3r-pale); opacity: .75; text-shadow: none; }
 html[data-dsh-persona="p3r"] .p3r-menu button:nth-child(1) { margin-left: 52px; } html[data-dsh-persona="p3r"] .p3r-menu button:nth-child(2) { margin-left: 26px; }
-html[data-dsh-persona="p3r"] .p3r-menu button:nth-child(3) { margin-left: 4px; } html[data-dsh-persona="p3r"] .p3r-menu button:nth-child(4) { margin-left: 22px; }
+html[data-dsh-persona="p3r"] .p3r-menu button:nth-child(3) { margin-left: 4px; }
+html[data-dsh-persona="p3r"] .p3r-menu button[data-key="review"] { margin-left: 4px; }
+html[data-dsh-persona="p3r"] .p3r-menu button[data-key="more"] { margin-left: 22px; }
+html[data-dsh-persona="p3r"] [data-forge-review-page] { background: var(--p3r-navy); border-top: 3px solid var(--p3r-cyan); }
 html[data-dsh-persona="p3r"] .p3r-menu button[aria-current]:not(.on) { color: #fff; }
 html[data-dsh-persona="p3r"] .p3r-menu button:focus-visible { outline: none; }
 /* selected: the label turns black and grows; a white and a red triangle frame it and keep reshaping */
@@ -262,6 +272,7 @@ html[data-dsh-persona="p3r"] [data-p3r-dive="surface"] .p3r-menu button { animat
 html[data-dsh-persona="p3r"] [data-p3r-dive="surface"] .p3r-menu button:nth-child(2) { animation-delay: .06s; }
 html[data-dsh-persona="p3r"] [data-p3r-dive="surface"] .p3r-menu button:nth-child(3) { animation-delay: .12s; }
 html[data-dsh-persona="p3r"] [data-p3r-dive="surface"] .p3r-menu button:nth-child(4) { animation-delay: .18s; }
+html[data-dsh-persona="p3r"] [data-p3r-dive="surface"] .p3r-menu button:not([hidden]) + button:nth-child(5) { animation-delay: .24s; }
 html[data-dsh-persona="p3r"] [data-p3r-dive="surface"] :is([class*="_sidebarCol"], .p3r-vword, .p3r-tbar) { animation: p3r-in-left .6s .1s cubic-bezier(.2,.9,.2,1) backwards; }
 html[data-dsh-persona="p3r"] [data-p3r-dive="surface"] :is([class*="_centerCol"], #center, .p3r-clock) { animation: p3r-in-up .7s .2s cubic-bezier(.2,.9,.2,1) backwards; }
 @keyframes p3r-in-left { from { opacity: 0; translate: -80px 24px; } to { opacity: 1; translate: 0 0; } }

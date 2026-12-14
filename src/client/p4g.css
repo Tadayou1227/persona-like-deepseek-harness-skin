@@ -53,7 +53,10 @@ html[data-dsh-persona="p4g"] .p3r-menu { left: 46px; top: 96px; transform: rotat
 html[data-dsh-persona="p4g"] .p3r-menu button { font: 400 clamp(30px, 2.5vw, 48px)/1.04 var(--p4g-serif); letter-spacing: -.01em; text-transform: none; font-style: normal;
   color: var(--p4g-yellow); -webkit-text-stroke: 5px var(--p4g-black); paint-order: stroke fill; text-shadow: 3px 4px 0 var(--p4g-black); }
 html[data-dsh-persona="p4g"] .p3r-menu button:nth-child(1) { margin-left: 0; } html[data-dsh-persona="p4g"] .p3r-menu button:nth-child(2) { margin-left: 30px; }
-html[data-dsh-persona="p4g"] .p3r-menu button:nth-child(3) { margin-left: 60px; } html[data-dsh-persona="p4g"] .p3r-menu button:nth-child(4) { margin-left: 90px; }
+html[data-dsh-persona="p4g"] .p3r-menu button:nth-child(3) { margin-left: 60px; }
+html[data-dsh-persona="p4g"] .p3r-menu button[data-key="review"] { margin-left: 72px; }
+html[data-dsh-persona="p4g"] .p3r-menu button[data-key="more"] { margin-left: 90px; }
+html[data-dsh-persona="p4g"] .p3r-menu:has([data-key="review"]:not([hidden])) { top: 82px; scale: .88; }
 html[data-dsh-persona="p4g"] .p3r-menu button small { color: #fff6c0; font: 700 12px var(--p3r-sans); -webkit-text-stroke: 0; text-shadow: none; opacity: .8; }
 html[data-dsh-persona="p4g"] .p3r-menu button[aria-current]:not(.on) { color: #fff; }
 /* the chosen command: white, larger, split into cyan and magenta like the Golden pause menu */

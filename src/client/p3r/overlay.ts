@@ -6,7 +6,7 @@
  *    background, the water tint, ambient bubbles and the moving white/blue seam.
  *  - the host's own sidebar and conversation, restyled by p3r.css (the workspace
  *    tree becomes a station line; nothing is reparented or re-rendered).
- *  - `.p3r-ui` in `shell.overlay`: title bar, the big DSH word, the four menu
+ *  - `.p3r-ui` in `shell.overlay`: title bar, the big DSH word, the menu
  *    buttons on the seam (each forwards its click to the real host button) with
  *    the morphing red/white cursor, the capsule player + headphones, the clock,
  *    the collapsed station strip and the dive-in opening.
@@ -26,11 +26,12 @@ const textOf = (b: Element | null) => (b?.getAttribute('aria-label') || b?.textC
 const panel = (re: RegExp) => (d: Document) => Array.from(d.querySelectorAll<HTMLButtonElement>('button[class*="_panelRow"]'))
   .find(b => !b.closest('[class*="_moreAnchor"]') && re.test(textOf(b))) ?? null
 
-/** The host's four page controls, in menu order. More stays a host button (its popover anchors to it). */
+/** The host's page controls, in menu order. More stays a host button (its popover anchors to it). */
 export const P3R_ITEMS: Item[] = [
   { key: 'new', en: 'New Session', zh: '新会话', find: d => d.querySelector<HTMLButtonElement>('button[class*="_newSession"]') },
   { key: 'plugins', en: 'Plugins', zh: '插件', find: panel(/plugin|插件|外掛/i) },
   { key: 'automation', en: 'Automation', zh: '自动化任务', find: panel(/automation|自动化|自動化/i) },
+  { key: 'review', en: 'Review', zh: '代码评审', find: d => d.querySelector('button[class*="_panelRow"] [data-plugin="@deepseek-ai/dsh-experimental-client-ui-forge"]')?.closest('button') ?? null },
   // the panel overflow ("浏览更多插件 / 创建你的插件"); the settings/account "更多" stays a host button at the bottom of the white
   { key: 'more', en: 'More', zh: '更多', find: d => d.querySelector<HTMLButtonElement>('[class*="_moreAnchor"] > button, [class*="_moreAnchor"] button') },
 ]
@@ -234,11 +235,13 @@ export function mountP3R(d: Document, win: Window & typeof globalThis, ui: HTMLE
     const t = now / 1000, step = Math.max(16, H / 60)
     let p = `M-10 -10 L${edge(-10, t, 0).toFixed(1)} -10`, a = '', b = ''
     for (let y = -10; y <= H + 10; y += step) {
-      p += ` L${edge(y, t, 0).toFixed(1)} ${y.toFixed(0)}`
-      a += `${a ? ' L' : 'M'}${edge(y, t, 14).toFixed(1)} ${y.toFixed(0)}`
+      const x = edge(y, t, 0)
+      p += ` L${x.toFixed(1)} ${y.toFixed(0)}`
+      a += `${a ? ' L' : 'M'}${(x + 14).toFixed(1)} ${y.toFixed(0)}`
       b += `${b ? ' L' : 'M'}${edge(y, t * 1.06, 30).toFixed(1)} ${y.toFixed(0)}`
     }
-    seamSvg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+    const viewBox = `0 0 ${W} ${H}`
+    if (seamSvg.getAttribute('viewBox') !== viewBox) seamSvg.setAttribute('viewBox', viewBox)
     paper.setAttribute('d', `${p} L-10 ${H + 10} Z`); rim1.setAttribute('d', a); rim2.setAttribute('d', b)
     if (gold) drawGold(`${p} L-10 ${H + 10} Z`)
     setVar(ui, '--p3r-seam', `${Math.round(base)}px`) // only the overlay reads it; the UI rides the resting seam, not the opening sweep
@@ -405,15 +408,22 @@ export function mountP3R(d: Document, win: Window & typeof globalThis, ui: HTMLE
   /* ------------------------------------------------------------ loop + observers */
   let raf = 0, last = 0, disposed = false
   const loop = (now: number) => {
+    raf = 0
     if (disposed) return
-    if (now - last > 32) {
+    if (now - last >= (diving || base !== target ? 32 : 49)) {
       last = now
       if (Math.abs(target - base) > .5) base += (target - base) * (reduce ? 1 : .2); else base = target
       drawSeam(now)
     }
-    raf = win.requestAnimationFrame(loop)
+    if (!gold || base !== target) raf = win.requestAnimationFrame(loop)
   }
-  const sync = () => { measure(); syncMenu(); syncSpaces(); chrome.sync(); queueStrings(); sideBtn.setAttribute('aria-label', collapsed() ? '展开侧栏' : '收起侧栏'); sideBtn.classList.toggle('is-collapsed', collapsed()) }
+  const sync = () => {
+    measure()
+    if (reduce) base = target
+    if (reduce || gold) drawSeam(win.performance.now())
+    if (gold && base !== target && !raf) raf = win.requestAnimationFrame(loop)
+    syncMenu(); syncSpaces(); chrome.sync(); queueStrings(); sideBtn.setAttribute('aria-label', collapsed() ? '展开侧栏' : '收起侧栏'); sideBtn.classList.toggle('is-collapsed', collapsed())
+  }
   let queued = false
   const schedule = () => { if (queued || disposed) return; queued = true; win.requestAnimationFrame(() => { queued = false; if (!disposed) sync() }) }
   // host changes only: our own writes (frame vars, seam paths, overlay) never feed back into a sync
@@ -430,7 +440,7 @@ export function mountP3R(d: Document, win: Window & typeof globalThis, ui: HTMLE
   if (handleEl) handleMo.observe(handleEl, { attributes: true, attributeFilter: ['style'] })
   const ro = new win.ResizeObserver(schedule); ro.observe(frame)
   sync(); base = target; drawSeam(win.performance.now())
-  if (!reduce) raf = win.requestAnimationFrame(loop)
+  if (!reduce && !gold) raf = win.requestAnimationFrame(loop)
   startDive()
 
   return () => {

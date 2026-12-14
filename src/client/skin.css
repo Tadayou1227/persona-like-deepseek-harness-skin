@@ -1398,19 +1398,11 @@ html[data-dsh-calling-card-skin] .dsh-cc-spine {
 }
 
 /* Selected plate (0.4.7). morph.ts puts one red quad behind the content of the selected,
- * hovered or focused box, in place. Each corner drifts on its own smooth loop, so the
+ * hovered or focused box, in place. One clip-path animation moves all four corners, so the
  * edges keep shifting and skewing without any flashing, and the text flips to the
  * inverse color. Corners only move in a band outside the box (plus a fixed margin for
  * overhanging glyphs), so text always sits on red, is never clipped, and the hit area
  * does not move. Reduced motion: a still red rectangle. */
-@property --cc-q1x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --cc-q1y { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --cc-q2x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --cc-q2y { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --cc-q3x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --cc-q3y { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --cc-q4x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --cc-q4y { syntax: "<length>"; inherits: false; initial-value: 0px; }
 html[data-dsh-calling-card-skin] [data-cc-morph] {
   --cc-bx: 12px;
   --cc-by: 6px;
@@ -1478,61 +1470,25 @@ html[data-dsh-calling-card-skin] .dsh-cc-morph {
   display: block;
   pointer-events: none;
   background: var(--dsh-cc-red);
-  --cc-q1x: calc(0.5 * var(--cc-bx));
-  --cc-q1y: calc(0.5 * var(--cc-by));
-  --cc-q2x: calc(0.5 * var(--cc-bx));
-  --cc-q2y: calc(0.5 * var(--cc-by));
-  --cc-q3x: calc(0.5 * var(--cc-bx));
-  --cc-q3y: calc(0.5 * var(--cc-by));
-  --cc-q4x: calc(0.5 * var(--cc-bx));
-  --cc-q4y: calc(0.5 * var(--cc-by));
-  clip-path: polygon(
-    var(--cc-q1x) var(--cc-q1y),
-    calc(100% - var(--cc-q2x)) var(--cc-q2y),
-    calc(100% - var(--cc-q3x)) calc(100% - var(--cc-q3y)),
-    var(--cc-q4x) calc(100% - var(--cc-q4y))
-  );
-  animation:
-    dsh-cc-q1 1.4s ease-in-out infinite alternate,
-    dsh-cc-q2 1.75s ease-in-out infinite alternate,
-    dsh-cc-q3 1.55s ease-in-out infinite alternate,
-    dsh-cc-q4 1.9s ease-in-out infinite alternate;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  animation: dsh-cc-quad 6.6s ease-in-out infinite;
   animation-delay: calc(var(--cc-morph-seed, 0) * -0.37s);
 }
 html[data-dsh-calling-card-skin] [data-cc-morph="composer"] > .dsh-cc-morph {
-  clip-path: polygon(evenodd,
-    var(--cc-q1x) var(--cc-q1y),
-    calc(100% - var(--cc-q2x)) var(--cc-q2y),
-    calc(100% - var(--cc-q3x)) calc(100% - var(--cc-q3y)),
-    var(--cc-q4x) calc(100% - var(--cc-q4y)),
-    var(--cc-q1x) var(--cc-q1y),
-    var(--cc-bx) var(--cc-by),
-    calc(100% - var(--cc-bx)) var(--cc-by),
-    calc(100% - var(--cc-bx)) calc(100% - var(--cc-by)),
-    var(--cc-bx) calc(100% - var(--cc-by)),
-    var(--cc-bx) var(--cc-by)
-  );
+  padding: var(--cc-by) var(--cc-bx);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
 }
 html[data-dsh-calling-card-skin] [data-cc-morph-fit="in"] > .dsh-cc-morph {
   inset: 0;
   --cc-bx: 4px;
   --cc-by: 3px;
 }
-@keyframes dsh-cc-q1 {
-  from { --cc-q1x: calc(0.1 * var(--cc-bx)); --cc-q1y: calc(0.85 * var(--cc-by)); }
-  to { --cc-q1x: calc(0.9 * var(--cc-bx)); --cc-q1y: calc(0.05 * var(--cc-by)); }
-}
-@keyframes dsh-cc-q2 {
-  from { --cc-q2x: calc(0.85 * var(--cc-bx)); --cc-q2y: calc(0.1 * var(--cc-by)); }
-  to { --cc-q2x: calc(0.05 * var(--cc-bx)); --cc-q2y: calc(0.9 * var(--cc-by)); }
-}
-@keyframes dsh-cc-q3 {
-  from { --cc-q3x: calc(0.1 * var(--cc-bx)); --cc-q3y: calc(0.9 * var(--cc-by)); }
-  to { --cc-q3x: calc(0.95 * var(--cc-bx)); --cc-q3y: calc(0.15 * var(--cc-by)); }
-}
-@keyframes dsh-cc-q4 {
-  from { --cc-q4x: calc(0.9 * var(--cc-bx)); --cc-q4y: calc(0.1 * var(--cc-by)); }
-  to { --cc-q4x: calc(0.05 * var(--cc-bx)); --cc-q4y: calc(0.85 * var(--cc-by)); }
+@keyframes dsh-cc-quad {
+  0%, 100% { clip-path: polygon(0 var(--cc-by), 100% 0, calc(100% - var(--cc-bx)) 100%, var(--cc-bx) 100%); }
+  23% { clip-path: polygon(var(--cc-bx) 0, calc(100% - var(--cc-bx)) 0, 100% calc(100% - var(--cc-by)), 0 100%); }
+  52% { clip-path: polygon(0 0, 100% var(--cc-by), 100% 100%, var(--cc-bx) calc(100% - var(--cc-by))); }
+  78% { clip-path: polygon(var(--cc-bx) var(--cc-by), calc(100% - var(--cc-bx)) 0, 100% 100%, 0 calc(100% - var(--cc-by))); }
 }
 
 /* ================================================================
@@ -1737,12 +1693,15 @@ html[data-dsh-calling-card-skin] [data-phase="hero"]::after {
   clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
   rotate: -14deg;
 }
+html[data-dsh-calling-card-skin] [data-phase="hero"] :has(> [data-cc-hero-group]) {
+  flex-wrap: nowrap;
+}
 html[data-dsh-calling-card-skin] [data-phase="hero"] [data-cc-hero-group],
 html[data-dsh-calling-card-skin] [data-phase="hero"] [data-cc-hero-title][data-cc-cut] {
-  font-size: clamp(60px, 6.4vw, 104px);
+  font-size: clamp(40px, 5.25vw, 90px);
 }
 html[data-dsh-calling-card-skin] [data-phase="hero"] [data-cc-hero-title][data-cc-cut] .dsh-cc-han {
-  font-size: clamp(60px, 6.4vw, 104px);
+  font-size: clamp(40px, 5.25vw, 90px);
   box-shadow: 5px 5px 0 #000;
 }
 html[data-dsh-calling-card-skin] [data-phase="hero"] [data-cc-hero-title][data-cc-cut] {
@@ -3722,6 +3681,12 @@ html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]):not([data-sideb
   }
 }
 
+/* The native Windows menu sits above the full-frame overlay. */
+html[data-dsh-persona="p5"][data-windows-titlebar]:not([data-cc-caption], [data-fullscreen]) .dsh-cc-architecture {
+  top: calc(var(--dsh-windows-titlebar-height, 40px) + 24px);
+  font-size: min(4.6vw, 6.3vh, 58px);
+}
+
 /* No bottom fade over the session list: rows stay crisp to the last one. */
 html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) span:is([class$="_fade"], [class$="_scrollFade"]) {
   display: none !important;
@@ -5095,12 +5060,12 @@ html[data-dsh-calling-card-skin] [class*="St8tea_fixedKeyBadge"] {
 }
 
 /* Secondary main-stage pages: Plugins (V7pFBG), Automation Tasks (olCj9W / oT5lKa / Z17U9a / js5r2G), and preview fixture */
-html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([class*="olCj9W_page"], [data-secondary-fixture]):not(:has([data-phase], [data-composer-card], [data-plugin-package])) {
+html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([class*="olCj9W_page"], [data-forge-review-page], [data-secondary-fixture]):not(:has([data-phase], [data-composer-card], [data-plugin-package])) {
   position: relative;
   z-index: 3;
   background: transparent !important;
 }
-html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([class*="olCj9W_page"], [data-secondary-fixture]):not(:has([data-phase], [data-composer-card], [data-plugin-package]))::before {
+html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([class*="olCj9W_page"], [data-forge-review-page], [data-secondary-fixture]):not(:has([data-phase], [data-composer-card], [data-plugin-package]))::before {
   content: "";
   position: absolute;
   z-index: 0;
@@ -5112,7 +5077,7 @@ html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([clas
   background: var(--dsh-cc-red);
   clip-path: polygon(0 3%, 100% 0, 96% 8%, 98% 100%, 8% 94%, 0 72%);
 }
-html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([class*="olCj9W_page"], [data-secondary-fixture]):not(:has([data-phase], [data-composer-card], [data-plugin-package]))::after {
+html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([class*="olCj9W_page"], [data-forge-review-page], [data-secondary-fixture]):not(:has([data-phase], [data-composer-card], [data-plugin-package]))::after {
   content: "";
   position: absolute;
   z-index: 0;
@@ -5124,7 +5089,7 @@ html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([clas
   background: #fff;
   clip-path: polygon(0 7%, 84% 0, 90% 5%, 100% 6%, 98% 62%, 93% 64%, 96% 100%, 5% 95%, 0 78%, 3% 16%);
 }
-html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([class*="olCj9W_page"], [data-secondary-fixture]):not(:has([data-phase], [data-composer-card], [data-plugin-package])) > * {
+html[data-dsh-calling-card-skin] div:has(> [data-shell-overlay]) > div:has([class*="olCj9W_page"], [data-forge-review-page], [data-secondary-fixture]):not(:has([data-phase], [data-composer-card], [data-plugin-package])) > * {
   position: relative;
   z-index: 1;
   min-height: 0;

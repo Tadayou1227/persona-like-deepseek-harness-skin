@@ -242,6 +242,11 @@ export function CallingCardOverlay() {
       settleHeadings = window.setTimeout(() => syncCollage(document), 560)
     }
     const observer = new MutationObserver((records) => {
+      // Draft edits do not change navigation, conversation entries or title lettering.
+      if (records.every(record => {
+        const target = record.target instanceof Element ? record.target : record.target.parentElement
+        return record.type !== 'attributes' && target?.closest('[data-composer-input]')
+      })) return
       // Text streaming in an existing reply does not change the shell or add a flow.
       if (records.every(isReplyTextChange)) {
         if (letters === 'collage') runLetters()

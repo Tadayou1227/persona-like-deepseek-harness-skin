@@ -521,7 +521,7 @@ export function createP4Room(doc: Document, win: Window, frame: HTMLElement, art
       later(finishEntry, 5300)
     }
 
-    // ---------- render loop (≈30 fps, every frame while moving; paused while hidden) ----------
+    // ---------- render loop (paused while hidden) ----------
     let raf = 0, last = performance.now(), acc = 0, lastCss = '', offscreen = false
     const proj = (p: V3, cr: DOMRect) => {
       const v = room.camera.position.clone().set(p.x, p.y, p.z).project(room.camera)
@@ -569,7 +569,9 @@ export function createP4Room(doc: Document, win: Window, frame: HTMLElement, art
         const p = proj(room.tvTop(), cr), fr = frame.getBoundingClientRect()
         check.style.left = `${p.x - fr.left}px`; check.style.top = `${p.y - fr.top}px`
       }
-      if (acc >= (view === 'desk' || view === 'focus' ? 1 / 21 : 1 / 31) || moving) {
+      // Save 3D draws while reading. Camera movement keeps its own faster cadence.
+      const fps = moving ? 60 : view === 'desk' || view === 'focus' ? 15 : 24
+      if (acc >= 1 / fps - .0005) {
         const desk = view === 'desk' ? 1 : 0
         room.setFov(cam.fov)
         room.camera.position.set(cam.pos.x, cam.pos.y, cam.pos.z); room.camera.lookAt(cam.tgt.x, cam.tgt.y, cam.tgt.z)

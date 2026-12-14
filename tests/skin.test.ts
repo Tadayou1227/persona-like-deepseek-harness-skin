@@ -9,7 +9,7 @@ import { CALLING_CARD_TOKENS, assertUnifiedTokens } from '../src/client/tokens.t
 import { escapeBelongsToHost } from '../src/client/escape.ts'
 
 const require = createRequire(import.meta.url)
-const RANGE = '>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5'
+const RANGE = '>=0.2.0-rc.2 <0.2.2-0 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0'
 
 test('calling-card tokens are one palette and use override pairs', () => {
   assertUnifiedTokens(CALLING_CARD_TOKENS)
@@ -40,8 +40,8 @@ test('published theme bundles accept every overridden name', () => {
 })
 
 test('engines range matches the installed host and rejects the neighbouring cuts', () => {
-  const admit = ['0.2.0-rc.2', '0.2.1-alpha.1', '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5']
-  const reject = ['0.1.3-alpha.2', '0.2.0-rc.1', '0.2.2-alpha.2', '0.2.2-alpha.3', '0.3.0']
+  const admit = ['0.2.0-rc.2', '0.2.1-alpha.1', '0.2.1-rc.5', '0.2.2-rc.1', '0.2.2-rc.2', '0.2.2-rc.3', '0.2.2-rc.4', '0.2.2-rc.5', '0.3.0-rc.1', '0.3.0']
+  const reject = ['0.1.3-alpha.2', '0.2.0-rc.1', '0.2.2-alpha.2', '0.2.2-alpha.3', '0.3.0-alpha.1', '0.3.1']
   for (const version of admit) {
     assert.equal(semver.satisfies(version, RANGE, { includePrerelease: true }), true, version)
   }
@@ -66,7 +66,7 @@ test('Escape stays with dialogs and editable fields', () => {
   assert.equal(escapeBelongsToHost(null), false)
 })
 
-test('built client registers tokens and removes them on dispose', async () => {
+test('built client registers tokens and removes them on dispose', async (t) => {
   const clientPath = new URL('../lib/client.js', import.meta.url)
   assert.equal(existsSync(clientPath), true)
   const source = readFileSync(clientPath, 'utf8')
@@ -228,11 +228,25 @@ test('built client registers tokens and removes them on dispose', async () => {
   assert.equal(window.document.documentElement.hasAttribute('data-cc-caption'), false)
   assert.ok(mount.querySelector('nav.dsh-cc-tickets'))
   assert.equal(mount.querySelector('.dsh-cc-overlay')?.getAttribute('class'), 'dsh-cc-overlay')
+  const draft = window.document.createElement('div')
+  draft.setAttribute('data-composer-input', 'true')
+  window.document.body.appendChild(draft)
+  await new Promise(resolve => setTimeout(resolve, 0))
+  const queries = t.mock.method(window.document, 'querySelectorAll')
+  const flowScans = () => queries.mock.calls.filter(call => call.arguments[0] === '[data-chat-flow-kind="tool-call"]').length
+  draft.textContent = 'first'
+  await new Promise(resolve => setTimeout(resolve, 0))
+  draft.firstChild!.nodeValue = 'second'
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.equal(flowScans(), 0, 'editing a draft skips transcript counts')
   const panel = window.document.createElement('button')
   panel.textContent = 'Plugins'
   window.document.body.appendChild(panel)
   panel.setAttribute('aria-current', 'page')
+  draft.textContent = 'mixed batch'
   await new Promise((resolve) => setTimeout(resolve, 30))
+  assert.ok(flowScans() > 0, 'navigation still repaints alongside a draft edit')
+  queries.mock.restore()
   assert.equal(mount.querySelector('.dsh-cc-transition')?.classList.contains('is-on'), true)
   assert.match(mount.querySelector('.dsh-cc-motion-title')?.textContent ?? '', /PLUGINS/)
   assert.equal(mount.querySelector('.dsh-cc-motion-title')?.hasAttribute('data-cc-letters'), true)

@@ -46,6 +46,20 @@ test('workspaces are read from the real tree; the current one owns the selected 
   assert.deepEqual(spaces.map(s => [s.key, s.name, s.current]), [['workspace:a', 'Alpha', false], ['workspace:b', 'Beta 2', true], ['workspace:c', 'Gamma', false]])
 })
 
+test('review follows the optional Forge panel between Automation and More', () => {
+  const d = new JSDOM('<button class="host_panelRow" aria-label="Code review"></button>').window.document
+  const review = P3R_ITEMS.find(i => i.key === 'review')!
+  assert.deepEqual(P3R_ITEMS.slice(-3).map(i => i.key), ['automation', 'review', 'more'])
+  assert.equal(review.find(d), null)
+  const button = d.createElement('button')
+  button.className = 'host_panelRow'
+  button.innerHTML = '<span data-plugin="@deepseek-ai/dsh-experimental-client-ui-forge"></span>代码评审'
+  d.body.append(button)
+  assert.equal(review.find(d), button)
+  button.remove()
+  assert.equal(review.find(d), null)
+})
+
 test('menu items forward to the four genuine rc3 page buttons, More included', () => {
   const html = readFileSync(new URL('../preview/native-rc3.html', import.meta.url), 'utf8').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '')
   const d = new JSDOM(html).window.document

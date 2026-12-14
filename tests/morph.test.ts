@@ -146,19 +146,11 @@ test('plate CSS: one red quad, four corners drifting smoothly out of step, inver
   // The 0.4.6 stepped multi-layer outline is gone.
   assert.doesNotMatch(css, /dsh-cc-morph-(plate|under|line|chip)/)
   assert.doesNotMatch(block, /steps\(|opacity/)
-  // Each corner is its own registered length, animated on its own period with easing.
-  for (const q of [1, 2, 3, 4]) {
-    assert.match(block, new RegExp(`@property --cc-q${q}x \\{ syntax: "<length>"`))
-    assert.match(block, new RegExp(`@keyframes dsh-cc-q${q} \\{`))
-  }
-  const periods = Array.from(block.matchAll(/dsh-cc-q\d ([\d.]+)s ease-in-out infinite alternate/g)).map((m) => Number(m[1]))
-  assert.equal(periods.length, 4)
-  assert.equal(new Set(periods).size, 4, 'corners are desynced')
-  for (const period of periods) assert.ok(period >= 1.2 && period <= 2, `period ${period}`)
-  // Keyframes only move corners: no transforms, no color or opacity changes.
-  for (const frame of block.matchAll(/@keyframes dsh-cc-q\d \{([\s\S]*?)\n\}/g)) {
-    assert.doesNotMatch(frame[1], /transform|opacity|color|background|clip-path/)
-  }
+  // A single polygon replaces four animations of registered custom properties per plate.
+  assert.doesNotMatch(block, /@property --cc-q/)
+  const quad = block.match(/@keyframes dsh-cc-quad \{([\s\S]*?)\n\}/)![1]
+  assert.equal(quad.match(/clip-path: polygon\(/g)?.length, 4)
+  assert.doesNotMatch(quad, /transform|opacity|color|background/)
   const plate = block.match(/\.dsh-cc-morph \{([\s\S]*?)\n\}/)![1]
   assert.match(plate, /background: var\(--dsh-cc-red\)/)
   assert.match(plate, /pointer-events: none/)
@@ -167,7 +159,7 @@ test('plate CSS: one red quad, four corners drifting smoothly out of step, inver
   assert.match(block, /\[data-cc-morph\] \{[\s\S]*?clip-path: none !important/)
   assert.match(block, /color: #fff !important/)
   // Composer keeps its paper; the plate is a frame around it.
-  assert.match(block, /\[data-cc-morph="composer"\] > \.dsh-cc-morph \{\s*clip-path: polygon\(evenodd,/)
+  assert.match(block, /\[data-cc-morph="composer"\] > \.dsh-cc-morph \{[^}]*mask-composite: exclude;/)
   // Reduced motion: the global switch stops the drift; the plate keeps a static quad.
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*html\[data-dsh-calling-card-skin\] \*,/)
   assert.match(plate, /clip-path: polygon\(/)
